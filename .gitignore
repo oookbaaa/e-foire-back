@@ -10,7 +10,7 @@ pnpm-debug.log*
 uploads/
 
 # Logs
-app/system-logs/
+app/system-history/
 *.log
 *.log.*
 
