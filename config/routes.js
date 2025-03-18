@@ -3,6 +3,6 @@ const router = express.Router();
 
 router.use("/file", require("../files_management/fileUpload"));
 router.use("/common", require("../app/common/routes"));
-router.use("/logs", require("../app/logs/routes"));
+router.use("/logs", require("../app/system-logs/routes"));
 
 module.exports = router;
