@@ -45,9 +45,48 @@ const getModuleLogs = async () =>{
     }
 }
 
+const getLogsByUser = async (userId) => {
+    const query = `SELECT * FROM logs_users WHERE user_id = $1 ORDER BY timestamp DESC`;
+    try {
+        return await executeQuery(query , [userId]);
+    } catch (error){
+        console.log("Error Fetching User Logs");
+        throw error;
+    }
+}
+
+const getLogsByRole = async (roleId) => {
+    const query = `SELECT * FROM logs_roles WHERE role_id = $1 ORDER BY timestamp DESC`;
+    try {
+        return await executeQuery(query , [roleId]);
+    }catch (error){
+        console.log("Error Fetching Role Logs");
+        throw error;
+    }
+}
+
+const getLogsByPeriodAndModule = async (dateDu , dateAu , module = null) =>{
+    try {
+        let query = `SELECT * FROM logs_system_modules WHERE timestamp BETWEEN $1 AND $2`;
+        params = [dateDu , dateAu];
+        if (module){
+            query += ` AND module_id = $3`;
+            params.push(module);
+        }
+        query+= ` ORDER BY timestamp DESC`;
+        return await executeQuery(query , params);
+    } catch (error){
+        console.log("Error Fetching Logs");
+        throw error;
+    }
+}
+
 module.exports = {
     getUserLogs,
     getRoleLogs,
     getPermissionsLogs,
-    getModuleLogs
+    getModuleLogs,
+    getLogsByUser,
+    getLogsByRole,
+    getLogsByPeriodAndModule,
 }
