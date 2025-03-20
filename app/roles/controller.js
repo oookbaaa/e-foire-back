@@ -60,7 +60,11 @@ const deleteRole = async (req, res) => {
     const { id } = req.params;
 
     try {
-        await model.deleteRole(id);
+        const deletedRole = await model.deleteRole(id);
+
+        if (!deletedRole) {
+            return res.status(400).json({ message: "Cannot delete role, users are assigned to this role." });
+        }
         res.json({ message: "Rôle supprimé avec succès" });
     } catch (error) {
         console.error(error);

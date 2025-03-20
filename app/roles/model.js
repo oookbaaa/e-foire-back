@@ -78,13 +78,13 @@ const updateRole = async (id, name, description, permissions) => {
     }
 };
 
-const deleteRole = async (id) => {
+const deleteRole = async (id , res) => {
     try {
         const checkUsersQuery = `SELECT COUNT(*) FROM user_roles WHERE role_id = $1`;
         const checkResult = await executeQuery(checkUsersQuery, [id]);
 
         if (checkResult[0].count > 0) {
-            return {message : "Cannot delete role, users are assigned to this role."}
+            return null;
         }
         await removePermissionsFromRole(id);
         const query = `DELETE FROM roles WHERE id = $1 RETURNING *`;
