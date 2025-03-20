@@ -31,7 +31,7 @@ const getRoleById = async (req, res) => {
     try {
         const role = await model.getRoleById(id);
         if (!role) {
-            return res.status(404).json({ message: "Rôle non trouvé" });
+            return res.status(404).json({ message: `Role with ID ${id} not found` });
         }
         res.json(role);
     } catch (error) {
@@ -50,6 +50,11 @@ const updateRole = async (req, res) => {
 
     try {
         const role = await model.updateRole(id, name, description, permissions);
+
+        if (!role) {
+            return res.status(404).json({ message: `Role with ID ${id} not found` });
+        }
+
         res.json(role);
     } catch (error) {
         console.error(error);
@@ -60,12 +65,17 @@ const deleteRole = async (req, res) => {
     const { id } = req.params;
 
     try {
-        const deletedRole = await model.deleteRole(id);
+        const result = await model.deleteRole(id);
 
-        if (!deletedRole) {
-            return res.status(400).json({ message: "Cannot delete role, users are assigned to this role." });
+        if (result.status === 404) {
+            return res.status(404).json({ message: result.message });
         }
-        res.json({ message: "Rôle supprimé avec succès" });
+
+        if (result.status === 400) {
+            return res.status(400).json({ message: result.message });
+        }
+
+        res.json({ message: result.message });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: "Erreur serveur", error: error.message });

@@ -46,10 +46,6 @@ const getRoleById = async (id) => {
 
         const result = await executeQuery(query, [id]);
 
-        if (result.length === 0) {
-            return {message: `Role with ID ${id} not found` };
-        }
-
         return result[0];
     } catch (error) {
         console.error("Error fetching role: ", error);
@@ -58,14 +54,21 @@ const getRoleById = async (id) => {
 };
 const updateRole = async (id, name, description, permissions) => {
     try {
-        const query = `
+        const checkRoleQuery = `SELECT * FROM roles WHERE id = $1`;
+        const checkRoleResult = await executeQuery(checkRoleQuery, [id]);
+
+        if (checkRoleResult.length === 0) {
+            return null;
+        }
+
+        const updateQuery = `
             UPDATE roles
             SET name = $1, description = $2
             WHERE id = $3
-                RETURNING *
+            RETURNING *
         `;
         const params = [name, description, id];
-        const result = await executeQuery(query, params);
+        const result = await executeQuery(updateQuery, params);
 
         if (result.length > 0) {
             await removePermissionsFromRole(id);
@@ -80,18 +83,29 @@ const updateRole = async (id, name, description, permissions) => {
 
 const deleteRole = async (id , res) => {
     try {
+        const checkRoleQuery = `SELECT * FROM roles WHERE id = $1`;
+        const checkRoleResult = await executeQuery(checkRoleQuery, [id]);
+
+        if (checkRoleResult.length === 0) {
+            return { status: 404, message: "Rôle introuvable." };
+        }
+
         const checkUsersQuery = `SELECT COUNT(*) FROM user_roles WHERE role_id = $1`;
         const checkResult = await executeQuery(checkUsersQuery, [id]);
 
-        if (checkResult[0].count > 0) {
-            return null;
+        if (parseInt(checkResult[0].count, 10) > 0) {
+            return { status: 400, message: "Impossible de supprimer le rôle, des utilisateurs y sont assignés." };
         }
+
         await removePermissionsFromRole(id);
+
         const query = `DELETE FROM roles WHERE id = $1 RETURNING *`;
-        return executeQuery(query, [id]);
-    } catch (e) {
-        console.error("Error deleting role: ", e);
-        throw e;
+        const result = await executeQuery(query, [id]);
+
+        return { status: 200, message: "Rôle supprimé avec succès.", role: result[0] };
+    } catch (error) {
+        console.error("Erreur lors de la suppression du rôle :", error);
+        throw error;
     }
 };
 
