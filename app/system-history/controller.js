@@ -1,5 +1,20 @@
 const model = require('./model');
+// Création Log
+const createLog = async (req, res) => {
+    const { type, entity_id, action } = req.body;
 
+    if (!type || !entity_id || !action) {
+        return res.status(400).json({ message: "type, entity_id et action sont requis." });
+    }
+
+    try {
+        const log = await model.createLog(type, entity_id, action);
+        res.status(201).json(log);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Server Error", error: error.message });
+    }
+};
 // Consultation des logs
 const getUserLogs = async (req, res) => {
     try {
@@ -90,6 +105,7 @@ const deleteLogById = async (req, res) => {
 };
 
 module.exports = {
+    createLog,
     getUserLogs,
     getRoleLogs,
     getPermissionLogs,

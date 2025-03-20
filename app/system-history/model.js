@@ -1,5 +1,28 @@
 const { executeQuery } = require('../../config/database');
 
+
+const createLog = async (type, entity_id, action) => {
+    try {
+        const tableMapping = {
+            user: 'logs_users',
+            role: 'logs_roles',
+            permission: 'logs_permissions',
+            module: 'logs_system_modules'
+        };
+
+        if (!tableMapping[type]) {
+            throw new Error(`Type de log invalide : ${type}`);
+        }
+
+        const query = `INSERT INTO ${tableMapping[type]} (${type}_id, action) VALUES ($1, $2) RETURNING *`;
+        const params = [entity_id, action];
+
+        const result = await executeQuery(query, params);
+        return result;
+    } catch (error) {
+        throw new Error(error);
+    }
+};
 const getLogs = async (tableName, res) => {
     try {
         const query = `SELECT * FROM ${tableName} ORDER BY timestamp DESC`;
@@ -73,6 +96,7 @@ const deleteLogById = async (module_name, id) => {
 };
 
 module.exports = {
+    createLog,
     getLogs,
     getLogsByUser,
     getLogsByRole,

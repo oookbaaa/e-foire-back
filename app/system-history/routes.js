@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const controller = require('./controller');
 
+// Création Log
+router.post('', controller.createLog);
+
 // Consultation des Logs
 router.get('/users' , controller.getUserLogs)
 router.get('/roles' , controller.getRoleLogs)
