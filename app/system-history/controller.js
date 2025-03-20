@@ -1,46 +1,42 @@
 const model = require('./model');
 
-
-const getUserLogs = async (request , response) =>{
-    console.log("Loading User Logs .  .  .  .")
+// Consultation des logs
+const getUserLogs = async (req, res) => {
     try {
-        return response.status(200).json(await model.getUserLogs())
+        await model.getLogs('logs_users', res);
     } catch (error) {
-        console.error("Error fetching user logs:", error);
-        response.status(500).json({ error: error.message });
+        console.error("Erreur lors de la récupération des logs des utilisateurs:", error);
+        res.status(500).json({ error: "Erreur serveur" });
     }
-}
+};
 
-const getRoleLogs = async (request , response) =>{
-    console.log("Loading Role Logs .  .  .  .")
+const getRoleLogs = async (req, res) => {
     try {
-        return response.status(200).json(await model.getRoleLogs())
+        await model.getLogs('logs_roles', res);
     } catch (error) {
-        console.error("Error fetching role logs:", error);
-        response.status(500).json({ error: error.message });
+        console.error("Erreur lors de la récupération des logs des rôles:", error);
+        res.status(500).json({ error: "Erreur serveur" });
     }
-}
+};
 
-const getPermissionLogs = async (request , response) =>{
-    console.log("Loading Permission Logs .  .  .  .")
+const getPermissionLogs = async (req, res) => {
     try {
-        return response.status(200).json(await model.getPermissionsLogs())
+        await model.getLogs('logs_permissions', res);
     } catch (error) {
-        console.error("Error fetching permission logs:", error);
-        response.status(500).json({ error: error.message });
+        console.error("Erreur lors de la récupération des logs des permissions:", error);
+        res.status(500).json({ error: "Erreur serveur" });
     }
-}
-
-const getModuleLogs = async (request , response) =>{
-    console.log("Loading Permission Logs .  .  .  .")
+};
+const getModuleLogs = async (req, res) => {
     try {
-        return response.status(200).json(await model.getModuleLogs())
+        await model.getLogs('logs_system_modules', res);
     } catch (error) {
-        console.error("Error fetching module logs:", error);
-        response.status(500).json({ error: error.message });
+        console.error("Erreur lors de la récupération des logs des modules:", error);
+        res.status(500).json({ error: "Erreur serveur" });
     }
-}
+};
 
+// Filtrage et Recherche
 const getLogsByUser = async(req , res) =>{
     try {
         const { user_id } = req.params;
@@ -70,6 +66,29 @@ const getLogsByPeriodAndModule = async (req, res) => {
     }
 };
 
+// Suppression
+const deleteLogsByModule = async (req, res) => {
+    const { module } = req.params;
+
+    try {
+        const result = await model.deleteLogsByModule(module);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+
+const deleteLogById = async (req, res) => {
+    const { module_name, id } = req.params;
+
+    try {
+        const result = await model.deleteLogById(module_name, id);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+
 module.exports = {
     getUserLogs,
     getRoleLogs,
@@ -77,5 +96,7 @@ module.exports = {
     getModuleLogs,
     getLogsByUser,
     getLogsByRole,
-    getLogsByPeriodAndModule
+    getLogsByPeriodAndModule,
+    deleteLogsByModule,
+    deleteLogById,
 }

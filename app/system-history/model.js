@@ -1,49 +1,15 @@
 const { executeQuery } = require('../../config/database');
 
-
-const getUserLogs = async ()=>{
-    const query = `SELECT * FROM logs_users ORDER BY timestamp DESC`;
+const getLogs = async (tableName, res) => {
     try {
+        const query = `SELECT * FROM ${tableName} ORDER BY timestamp DESC`;
         const result = await executeQuery(query);
-        return result;
-    } catch (error){
-        console.log("Error Fetching User Logs : " , error);
-        throw error;
+        res.json(result);
+    } catch (error) {
+        console.error("Erreur lors de la récupération des logs:", error);
+        res.status(500).json({ error: "Erreur serveur" });
     }
 };
-
-const getRoleLogs = async () => {
-    const query = `SELECT * FROM logs_roles ORDER BY timestamp DESC`;
-    try {
-        const result = executeQuery(query);
-        return result;
-    } catch (error){
-        console.log("Error Fetching Role Logs : ", error);
-        throw error;
-    }
-}
-
-const getPermissionsLogs = async () =>{
-    const query = `SELECT * FROM logs_permissions ORDER BY timestamp DESC`;
-    try {
-        const result = executeQuery(query);
-        return result;
-    } catch (error){
-        console.log("Error Fetching Permission Logs");
-        throw error;
-    }
-}
-
-const getModuleLogs = async () =>{
-    const query = `SELECT * FROM logs_system_modules ORDER BY timestamp DESC`;
-    try {
-        const result = executeQuery(query);
-        return result;
-    } catch (error){
-        console.log("Error Fetching Module Logs");
-        throw error;
-    }
-}
 
 const getLogsByUser = async (userId) => {
     const query = `SELECT * FROM logs_users WHERE user_id = $1 ORDER BY timestamp DESC`;
@@ -81,12 +47,36 @@ const getLogsByPeriodAndModule = async (dateDu , dateAu , module = null) =>{
     }
 }
 
+const deleteLogsByModule = async (module_name) => {
+    try {
+        const query = `DELETE FROM logs_${module_name}`;
+        await executeQuery(query);
+        return { message: `Tous les logs du module 'logs_${module_name}' ont été supprimés.` };
+    } catch (error) {
+        throw new Error(`Erreur lors de la suppression des logs du module '${module_name}': ${error.message}`);
+    }
+};
+
+const deleteLogById = async (module_name, id) => {
+    try {
+        const query = `DELETE FROM logs_${module_name} WHERE id = $1`;
+        const result = await executeQuery(query, [id]);
+
+        if (result.rowCount === 0) {
+            throw new Error(`Aucun log trouvé avec l'ID ${id} dans le module '${module_name}'.`);
+        }
+
+        return { message: `Le log avec ID ${id} du module '${module_name}' a été supprimé.` };
+    } catch (error) {
+        throw new Error(`Erreur lors de la suppression du log: ${error.message}`);
+    }
+};
+
 module.exports = {
-    getUserLogs,
-    getRoleLogs,
-    getPermissionsLogs,
-    getModuleLogs,
+    getLogs,
     getLogsByUser,
     getLogsByRole,
     getLogsByPeriodAndModule,
+    deleteLogsByModule,
+    deleteLogById,
 }
