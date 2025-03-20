@@ -1,3 +1,5 @@
+-- Enum: Status
+CREATE TYPE status AS ENUM ('active', 'inactive', 'archived');
 
 -- Table: users
 CREATE TABLE IF NOT EXISTS users (
@@ -6,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     is_superadmin BOOLEAN DEFAULT FALSE,
+    is_active status DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -84,7 +87,11 @@ CREATE TABLE IF NOT EXISTS logs_system_modules (
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Enum: Status
+
+
 -- Ensure SuperAdmin user exists
 INSERT INTO users (username, email, password_hash, is_superadmin)
 SELECT 'superadmin', 'superadmin@example.com', 'hashed_password', TRUE
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE is_superadmin = TRUE);
+
