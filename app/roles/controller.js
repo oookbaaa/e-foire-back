@@ -1,0 +1,77 @@
+const model = require('./model');
+
+
+const createRole = async (req, res) => {
+    const { name, description, permissions } = req.body;
+    if (!name || !permissions || !Array.isArray(permissions)) {
+        return res.status(400).json({ message: "Nom et permissions requis." });
+    }
+
+    try {
+        const role = await model.createRole(name, description, permissions);
+        res.status(201).json(role);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+const getRoles = async (req, res) => {
+    try {
+        const roles = await model.getRoles();
+        res.json(roles);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+
+const getRoleById = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const role = await model.getRoleById(id);
+        if (!role) {
+            return res.status(404).json({ message: "Rôle non trouvé" });
+        }
+        res.json(role);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+
+const updateRole = async (req, res) => {
+    const { id } = req.params;
+    const { name, description, permissions } = req.body;
+
+    if (!name || !permissions || !Array.isArray(permissions)) {
+        return res.status(400).json({ message: "Nom et permissions requis." });
+    }
+
+    try {
+        const role = await model.updateRole(id, name, description, permissions);
+        res.json(role);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+const deleteRole = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        await model.deleteRole(id);
+        res.json({ message: "Rôle supprimé avec succès" });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Erreur serveur", error: error.message });
+    }
+};
+
+module.exports = {
+    createRole,
+    getRoles,
+    getRoleById,
+    updateRole,
+    deleteRole
+}
