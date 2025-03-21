@@ -36,7 +36,18 @@ const getRoles = async () => {
 const getRoleById = async (id) => {
     try {
         const query = `
-            SELECT r.id, r.name, json_agg(p.name) as permissions
+            SELECT
+                r.id,
+                r.name,
+                COALESCE(
+                        JSON_AGG(
+                                JSON_BUILD_OBJECT(
+                                        'id', p.id,
+                                        'name', p.name,
+                                        'description', p.description
+                                    )
+                            ) FILTER (WHERE p.id IS NOT NULL), '[]'
+                    ) AS permissions
             FROM roles r
                      LEFT JOIN role_permissions rp ON r.id = rp.role_id
                      LEFT JOIN permissions p ON rp.permission_id = p.id
