@@ -10,7 +10,6 @@ pnpm-debug.log*
 uploads/
 
 # Logs
-logs/
 *.log
 *.log.*
 
