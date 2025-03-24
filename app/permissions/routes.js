@@ -1,14 +1,36 @@
 const express = require('express');
 const router = express.Router();
 const controller = require('./controller');
-
-router.post('', controller.createPermission);
-router.get('', controller.getPermissions);
-router.get('/:id', controller.getPermissionById);
-router.put('/:id', controller.updatePermission);
-router.delete('/:id', controller.deletePermission);
-
-
+const auth = require('../../middleware/auth');
+const isSuperadmin = require('../../middleware/superadmin');
+router.post('',
+    auth,
+    isSuperadmin,
+    controller.createPermission
+);
+router.get(
+    '',
+    auth,
+    isSuperadmin,
+    controller.getPermissions);
+router.get(
+    '/:id',
+    auth,
+    isSuperadmin,
+    controller.getPermissionById
+);
+router.put(
+    '/:id',
+    auth,
+    isSuperadmin,
+    controller.updatePermission
+);
+router.delete(
+    '/:id',
+    auth,
+    isSuperadmin,
+    controller.deletePermission)
+;
 
 
 module.exports = router;
