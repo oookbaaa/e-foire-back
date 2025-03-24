@@ -60,7 +60,8 @@ CREATE TABLE IF NOT EXISTS logs_users (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE SET NULL,
     action VARCHAR(255) NOT NULL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT REFERENCES users(id)
 );
 
 -- Table: logs_roles
@@ -68,7 +69,8 @@ CREATE TABLE IF NOT EXISTS logs_roles (
     id SERIAL PRIMARY KEY,
     role_id INT REFERENCES roles(id) ON DELETE SET NULL,
     action VARCHAR(255) NOT NULL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT REFERENCES users(id)
 );
 
 -- Table: logs_permissions
@@ -76,7 +78,8 @@ CREATE TABLE IF NOT EXISTS logs_permissions (
     id SERIAL PRIMARY KEY,
     permission_id INT REFERENCES permissions(id) ON DELETE SET NULL,
     action VARCHAR(255) NOT NULL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT REFERENCES users(id)
 );
 
 -- Table: logs_system_modules
@@ -84,7 +87,8 @@ CREATE TABLE IF NOT EXISTS logs_system_modules (
     id SERIAL PRIMARY KEY,
     module_id INT REFERENCES system_modules(id) ON DELETE SET NULL,
     action VARCHAR(255) NOT NULL,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT REFERENCES users(id)
 );
 
 -- Enum: Status
