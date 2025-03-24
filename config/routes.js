@@ -8,5 +8,7 @@ router.use('/users', require('../app/users/routes'));
 router.use("/logs", require("../app/system-history/routes"));
 router.use("/roles", require("../app/roles/routes"));
 router.use("/permissions", require("../app/permissions/routes"));
+router.use("/provider_categories", require("../app/provider_categories/routes"));
+router.use("/providers", require("../app/providers/routes"));
 
 module.exports = router;
