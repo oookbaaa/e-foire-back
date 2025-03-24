@@ -1,0 +1,434 @@
+openapi: 3.0.0
+info:
+  title: System History API
+  description: API for managing system logs and history
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3015
+    description: Local development server
+
+paths:
+  /system-history:
+    post:
+      summary: Create a log entry
+      description: Create a new log entry in the system history.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+                - entity_id
+                - action
+              properties:
+                type:
+                  type: string
+                  description: Type of log (user, role, permission, or module)
+                  enum: [user, role, permission, module]
+                  example: 'user'
+                entity_id:
+                  type: integer
+                  description: ID of the entity being logged
+                  example: 1
+                action:
+                  type: string
+                  description: Action performed on the entity
+                  example: 'created'
+      responses:
+        '201':
+          description: Log created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Log'
+        '400':
+          description: Bad request - missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/users:
+    get:
+      summary: Get user logs
+      description: Retrieve all logs related to user actions.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/roles:
+    get:
+      summary: Get role logs
+      description: Retrieve all logs related to role actions.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Role logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/permissions:
+    get:
+      summary: Get permission logs
+      description: Retrieve all logs related to permission actions.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Permission logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PermissionLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/modules:
+    get:
+      summary: Get module logs
+      description: Retrieve all logs related to system module actions.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Module logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/users/{user_id}:
+    get:
+      summary: Get logs for specific user
+      description: Retrieve all logs related to a specific user.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The ID of the user
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/roles/{role_id}:
+    get:
+      summary: Get logs for specific role
+      description: Retrieve all logs related to a specific role.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role_id
+          in: path
+          required: true
+          description: The ID of the role
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Role logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/filter/{date_du}/{date_au}/{module}:
+    get:
+      summary: Filter logs by date and module
+      description: Retrieve logs filtered by date range and optionally by module.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: date_du
+          in: path
+          required: true
+          description: Start date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: date_au
+          in: path
+          required: true
+          description: End date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: module
+          in: path
+          required: false
+          description: Module ID (optional)
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Filtered logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleLog'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/{module}:
+    delete:
+      summary: Delete logs by module
+      description: Delete all logs for a specific module.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: module
+          in: path
+          required: true
+          description: Module name (users, roles, permissions, system_modules)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Logs deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Tous les logs du module 'logs_users' ont été supprimés."
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /system-history/{module_name}/{id}:
+    delete:
+      summary: Delete specific log
+      description: Delete a specific log entry by its ID and module.
+      tags:
+        - System History
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: module_name
+          in: path
+          required: true
+          description: Module name (users, roles, permissions, system_modules)
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          description: Log ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Log deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Le log avec ID 1 du module 'users' a été supprimé."
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Log:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        timestamp:
+          type: string
+          format: date-time
+          example: '2023-01-01T12:00:00Z'
+
+    UserLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        user_id:
+          type: integer
+          example: 2
+        action:
+          type: string
+          example: 'created'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2023-01-01T12:00:00Z'
+
+    RoleLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        role_id:
+          type: integer
+          example: 3
+        action:
+          type: string
+          example: 'updated'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2023-01-01T12:00:00Z'
+
+    PermissionLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        permission_id:
+          type: integer
+          example: 4
+        action:
+          type: string
+          example: 'deleted'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2023-01-01T12:00:00Z'
+
+    ModuleLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        module_id:
+          type: integer
+          example: 5
+        action:
+          type: string
+          example: 'initialized'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2023-01-01T12:00:00Z'
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: 'Error message'
+        error:
+          type: string
+          example: 'Error details'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
