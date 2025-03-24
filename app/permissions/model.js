@@ -81,9 +81,22 @@ const updatePermission = async (id, name, description, updated_by) => {
         console.error("Error updating permission :", error);
         throw error;
     }
+    const query = `UPDATE permissions SET name = $1, description = $2 WHERE id = $3 RETURNING *`;
+    const params = [name, description, id];
+    const result = await executeQuery(query, params);
+    return result[0];
+  } catch (error) {
+    console.error('Error updating permission :', error);
+    throw error;
+  }
 };
 
 const deletePermission = async (id) => {
+  try {
+    const checkPermissionQuery = `SELECT * FROM permissions WHERE id = $1`;
+    const checkPermissionResult = await executeQuery(checkPermissionQuery, [
+      id,
+    ]);
 
     try {
         const checkPermissionQuery = `SELECT *
@@ -114,12 +127,36 @@ const deletePermission = async (id) => {
         console.error("Error deleting permission :", error);
         throw error;
     }
+
+    const checkRoleQuery = `SELECT COUNT(*) FROM role_permissions WHERE permission_id = $1`;
+    const checkRoleResult = await executeQuery(checkRoleQuery, [id]);
+
+    if (parseInt(checkRoleResult[0].count, 10) > 0) {
+      return {
+        status: 400,
+        message:
+          'Impossible de supprimer la permission, des rôles y sont assignés.',
+      };
+    }
+
+    const query = `DELETE FROM permissions WHERE id = $1 RETURNING *`;
+    const result = await executeQuery(query, [id]);
+
+    return {
+      status: 200,
+      message: 'Permission supprimé avec succès.',
+      role: result[0],
+    };
+  } catch (error) {
+    console.error('Error deleting permission :', error);
+    throw error;
+  }
 };
 
 module.exports = {
-    createPermission,
-    getPermissions,
-    getPermissionById,
-    updatePermission,
-    deletePermission
+  createPermission,
+  getPermissions,
+  getPermissionById,
+  updatePermission,
+  deletePermission,
 };
