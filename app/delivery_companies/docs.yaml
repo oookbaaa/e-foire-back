@@ -1,0 +1,448 @@
+openapi: 3.0.0
+info:
+  title: Delivery Companies API
+  description: API for managing delivery companies
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3015
+    description: Local development server
+
+paths:
+  /api/delivery-companies:
+    post:
+      summary: Create a new delivery company
+      description: Create a new delivery company. Requires admin privileges.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - contacts
+              properties:
+                name:
+                  type: string
+                  description: The name of the delivery company
+                  example: Fast Delivery Co.
+                email:
+                  type: string
+                  format: email
+                  description: The main email address of the delivery company
+                  example: contact@fastdelivery.com
+                contacts:
+                  type: array
+                  description: List of contact details
+                  items:
+                    type: object
+                    required:
+                      - type
+                      - value
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Unique ID for the contact
+                        example: 550e8400-e29b-41d4-a716-446655440000
+                      type:
+                        type: string
+                        description: The type of contact
+                        example: email
+                      value:
+                        type: string
+                        description: The contact value
+                        example: support@fastdelivery.com
+                phone:
+                  type: string
+                  description: The main phone number
+                  example: '+123456789'
+                address:
+                  type: string
+                  description: The company's address
+                  example: 123 Main Street
+                city:
+                  type: string
+                  description: The company's city
+                  example: New York
+                state:
+                  type: string
+                  description: The company's state/province
+                  example: NY
+                zip_code:
+                  type: string
+                  description: The company's zip/postal code
+                  example: '10001'
+                country:
+                  type: string
+                  description: The company's country
+                  example: USA
+                status:
+                  type: string
+                  enum: [active, inactive, pending]
+                  default: pending
+                  description: The status of the delivery company
+      responses:
+        '201':
+          description: Delivery company created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Delivery company created successfully
+                  data:
+                    $ref: '#/components/schemas/DeliveryCompany'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        msg:
+                          type: string
+                          example: Name is required
+                        param:
+                          type: string
+                          example: name
+                        location:
+                          type: string
+                          example: body
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden - user doesn't have required permissions
+        '500':
+          description: Server error
+
+    get:
+      summary: Get all delivery companies
+      description: Retrieve a list of all delivery companies with optional filtering by status and name.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+            enum: [active, inactive, pending]
+        - name: name
+          in: query
+          description: Filter by name (partial match)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A list of delivery companies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 1
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DeliveryCompany'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+
+  /api/delivery-companies/{id}:
+    get:
+      summary: Get a delivery company by ID
+      description: Retrieve details of a specific delivery company.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the delivery company
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Details of the delivery company
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryCompany'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Delivery company not found
+        '500':
+          description: Server error
+
+    put:
+      summary: Update a delivery company
+      description: Update details of a specific delivery company. Requires admin or company owner privileges.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the delivery company
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: The name of the delivery company
+                  example: Updated Delivery Co.
+                email:
+                  type: string
+                  format: email
+                  description: The main email address of the delivery company
+                  example: newemail@delivery.com
+                contacts:
+                  type: array
+                  description: List of contact details
+                  items:
+                    type: object
+                    required:
+                      - type
+                      - value
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        description: Unique ID for the contact
+                        example: 550e8400-e29b-41d4-a716-446655440000
+                      type:
+                        type: string
+                        description: The type of contact
+                        example: email
+                      value:
+                        type: string
+                        description: The contact value
+                        example: support@deliverycompany.com
+                phone:
+                  type: string
+                  description: The main phone number
+                  example: '+123456789'
+                address:
+                  type: string
+                  description: The company's address
+                  example: 123 Main Street
+                city:
+                  type: string
+                  description: The company's city
+                  example: New York
+                state:
+                  type: string
+                  description: The company's state/province
+                  example: NY
+                zip_code:
+                  type: string
+                  description: The company's zip/postal code
+                  example: '10001'
+                country:
+                  type: string
+                  description: The company's country
+                  example: USA
+                status:
+                  type: string
+                  enum: [active, inactive, pending]
+                  description: The status of the delivery company
+      responses:
+        '200':
+          description: Delivery company updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Delivery company updated successfully
+                  data:
+                    $ref: '#/components/schemas/DeliveryCompany'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden - user doesn't have required permissions
+        '404':
+          description: Delivery company not found
+        '500':
+          description: Server error
+
+    delete:
+      summary: Delete a delivery company
+      description: Delete a specific delivery company. Requires admin privileges.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the delivery company
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Delivery company deleted successfully
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden - user doesn't have required permissions
+        '404':
+          description: Delivery company not found
+        '500':
+          description: Server error
+
+  /api/delivery-companies/{id}/status:
+    patch:
+      summary: Update delivery company status
+      description: Update the status of a specific delivery company (approve/reject). Requires admin privileges.
+      tags:
+        - Delivery Companies
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the delivery company
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [active, inactive, pending]
+                  description: The new status for the delivery company
+                  example: active
+      responses:
+        '200':
+          description: Delivery company status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Delivery company status updated to active successfully
+                  data:
+                    $ref: '#/components/schemas/DeliveryCompany'
+        '400':
+          description: Invalid status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden - user doesn't have required permissions
+        '404':
+          description: Delivery company not found
+        '500':
+          description: Server error
+
+components:
+  schemas:
+    DeliveryCompany:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Fast Delivery Co.
+        email:
+          type: string
+          format: email
+          example: contact@fastdelivery.com
+        contacts:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                example: 550e8400-e29b-41d4-a716-446655440000
+              type:
+                type: string
+                example: email
+              value:
+                type: string
+                example: support@fastdelivery.com
+        phone:
+          type: string
+          example: '+123456789'
+        address:
+          type: string
+          example: 123 Main Street
+        city:
+          type: string
+          example: New York
+        state:
+          type: string
+          example: NY
+        zip_code:
+          type: string
+          example: '10001'
+        country:
+          type: string
+          example: USA
+        status:
+          type: string
+          enum: [active, inactive, pending]
+          example: active
+        ctime:
+          type: string
+          format: date-time
+          example: '2023-03-23T12:00:00Z'
+        utime:
+          type: string
+          format: date-time
+          example: '2023-03-23T12:00:00Z'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
