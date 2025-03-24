@@ -1,8 +1,10 @@
-const { executeQuery } = require('../../config/database');
+const {executeQuery} = require('../../config/database');
+const {createLog} = require("../system-history/model");
 
 const createProviderCategory = async (name) => {
     try {
-        const query = `INSERT INTO provider_category (name) VALUES ($1) RETURNING id, name, ctime, utime`;
+        const query = `INSERT INTO provider_category (name)
+                       VALUES ($1) RETURNING id, name, ctime, utime`;
         const params = [name];
         const result = await executeQuery(query, params);
         return result[0];
@@ -14,7 +16,8 @@ const createProviderCategory = async (name) => {
 
 const getProviderCategories = async () => {
     try {
-        const query = `SELECT id, name, ctime, utime FROM provider_category`;
+        const query = `SELECT id, name, ctime, utime
+                       FROM provider_category`;
         const result = await executeQuery(query);
         return result;
     } catch (e) {
@@ -24,7 +27,9 @@ const getProviderCategories = async () => {
 };
 const getProviderCategoryById = async (id) => {
     try {
-        const query = `SELECT id, name, ctime, utime FROM provider_category WHERE id = $1`;
+        const query = `SELECT id, name, ctime, utime
+                       FROM provider_category
+                       WHERE id = $1`;
         const params = [id];
         const result = await executeQuery(query, params);
         return result[0];
@@ -36,7 +41,9 @@ const getProviderCategoryById = async (id) => {
 
 const deleteProviderCategory = async (id) => {
     try {
-        const query = `DELETE FROM provider_category WHERE id = $1 RETURNING id, name, ctime, utime`;
+        const query = `DELETE
+                       FROM provider_category
+                       WHERE id = $1 RETURNING id, name, ctime, utime`;
         const params = [id];
         const result = await executeQuery(query, params);
         return result[0];
@@ -48,7 +55,10 @@ const deleteProviderCategory = async (id) => {
 
 const updateProviderCategory = async (id, name) => {
     try {
-        const query = `UPDATE provider_category SET name = $2, utime = now() WHERE id = $1 RETURNING id, name, ctime, utime`;
+        const query = `UPDATE provider_category
+                       SET name  = $2,
+                           utime = now()
+                       WHERE id = $1 RETURNING id, name, ctime, utime`;
         const params = [id, name];
         const result = await executeQuery(query, params);
         return result[0];
