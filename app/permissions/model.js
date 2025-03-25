@@ -81,14 +81,7 @@ const updatePermission = async (id, name, description, updated_by) => {
         console.error("Error updating permission :", error);
         throw error;
     }
-    const query = `UPDATE permissions SET name = $1, description = $2 WHERE id = $3 RETURNING *`;
-    const params = [name, description, id];
-    const result = await executeQuery(query, params);
-    return result[0];
-  } catch (error) {
-    console.error('Error updating permission :', error);
-    throw error;
-  }
+    
 };
 
 const deletePermission = async (id) => {
