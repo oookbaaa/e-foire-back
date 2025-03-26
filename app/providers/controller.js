@@ -1,5 +1,6 @@
 const model = require('./model');
 const providerCategoryModel = require('../provider_categories/model');
+const { v4: uuidv4 } = require('uuid');
 
 const createProvider = async (req, res) => {
     const {id} = req.params;
@@ -16,6 +17,15 @@ const createProvider = async (req, res) => {
         console.log("providers_category", provider_category)
         if (!provider_category) {
             return res.status(404).json({error: "Category not found"});
+        }
+        const providerData = req.body;
+        if(providerData.contacts && Array.isArray(providerData.contacts)) {
+            providerData.contacts = providerData.contacts.map((contact) => {
+                if (!contact.id) {
+                    return {...contact, id: uuidv4()};
+                }
+                return contact;
+            });
         }
         const newProvider = await model.createProvider(id, req.body);
         res.status(201).json({message: "Provider created successfully", provider: newProvider});
@@ -69,7 +79,7 @@ const deleteProvider = async (req, res) => {
     try {
         const provider = await model.getProviderById(req.params.id);
         if (!provider) {
-            return res.status(404).json({error: "Provider not found"});
+            return res.status(404).json({message: "Provider not found"});
         }
         const data = await model.deleteProvider(req.params.id);
         res.status(200).json({message: "Provider deleted successfully"});
