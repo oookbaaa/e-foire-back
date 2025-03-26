@@ -124,6 +124,7 @@ const login = async (req, res) => {
         username: user.username,
         email: user.email,
         is_superadmin: user.is_superadmin,
+        is_active: user.is_active,
       },
       roles,
       permissions,

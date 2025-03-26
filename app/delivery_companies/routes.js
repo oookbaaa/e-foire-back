@@ -37,7 +37,6 @@ router.delete('/:id', auth, controller.deleteDeliveryCompany);
 router.patch(
   '/:id/status',
   auth,
-  isSuperAdmin,
   statusUpdateValidation,
   controller.updateDeliveryCompanyStatus
 );
