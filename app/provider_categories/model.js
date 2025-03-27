@@ -22,14 +22,14 @@ const getProviderCategories = async (filters = {}) => {
         const conditions = [];
 
         if (filters.name) {
-            params.push(filters.name);
-            conditions.push(`p.name ILIKE $${params.length}`);
+            params.push(`${filters.name}%`);
+            conditions.push(`name ILIKE $${params.length}`);
         }
         if (conditions.length > 0) {
             query += ' WHERE ' + conditions.join(' AND ');
         }
         query += ' ORDER BY name ASC';
-        const result = await executeQuery(query);
+        const result = await executeQuery(query,params);
         return result;
     } catch (e) {
         console.error("Error fetching provider categories:", e);

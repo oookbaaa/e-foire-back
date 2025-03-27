@@ -54,7 +54,7 @@ const getAllProviders = async (filters = {}) => {
             conditions.push(`status = $${params.length}`);
         }
         if (filters.name) {
-            params.push(filters.name);
+            params.push(`${filters.name}%`);
             conditions.push(`p.name ILIKE $${params.length}`);
         }
         if (filters.city) {

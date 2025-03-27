@@ -20,12 +20,16 @@ const getProviderCategories = async (filters = {}) => {
                        FROM provider_category`;
         const params = [];
         const conditions = [];
-        
+
         if (filters.name) {
             params.push(filters.name);
-            conditions.push(`p.name ILIKE $${params.length}`);
+            conditions.push(`name ILIKE $${params.length}`);
         }
-        const result = await executeQuery(query);
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+        }
+        query += ' ORDER BY name ASC';
+        const result = await executeQuery(query,params);
         return result;
     } catch (e) {
         console.error("Error fetching provider categories:", e);

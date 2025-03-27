@@ -57,6 +57,10 @@ const getAllProviders = async (filters = {}) => {
             params.push(filters.name);
             conditions.push(`p.name ILIKE $${params.length}`);
         }
+        if (filters.city) {
+            params.push(filters.city);
+            conditions.push(`p.city ILIKE $${params.length}`);
+        }
         if (conditions.length > 0) {
             query += ' WHERE ' + conditions.join(' AND ');
         }
