@@ -40,11 +40,15 @@ const getProviders = async (req, res) => {
     try {
         const filters = {
             status: req.query.status,
-            name: req.query.name
+            name: req.query.name,
+            city: req.query.city
         }
 
         const providers = await model.getAllProviders(filters);
-        res.status(200).json(providers);
+        return res.status(200).json({
+            count: providers.length,
+            data: providers,
+        });
     } catch (error) {
         res.status(500).json({error: error.message || "Server Error"});
     }
@@ -69,7 +73,10 @@ const updateProvider = async (req, res) => {
             return res.status(404).json({error: "Provider not found"});
         }
         const data = await model.updateProvider(req.params.id, req.body);
-        res.status(200).json(data);
+        return res.status(200).json({
+            message: 'Provider updated successfully',
+            data: data,
+        });
     } catch (error) {
         res.status(500).json({error: error.message || "Server Error"});
     }

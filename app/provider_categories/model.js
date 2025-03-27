@@ -14,10 +14,21 @@ const createProviderCategory = async (name) => {
     }
 };
 
-const getProviderCategories = async () => {
+const getProviderCategories = async (filters = {}) => {
     try {
-        const query = `SELECT id, name, ctime, utime
+        let query = `SELECT id, name, ctime, utime
                        FROM provider_category`;
+        const params = [];
+        const conditions = [];
+
+        if (filters.name) {
+            params.push(filters.name);
+            conditions.push(`p.name ILIKE $${params.length}`);
+        }
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+        }
+        query += ' ORDER BY name ASC';
         const result = await executeQuery(query);
         return result;
     } catch (e) {
