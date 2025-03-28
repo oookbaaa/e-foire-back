@@ -19,6 +19,12 @@ router.get(
     isSuperadmin,
     controller.getPermissionById
 );
+router.get(
+    '/role/:id',
+    auth,
+    isSuperadmin,
+    controller.getPermisssionByRole
+)
 router.put(
     '/:id',
     auth,

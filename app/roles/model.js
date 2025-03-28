@@ -67,6 +67,17 @@ const getRoleById = async (id) => {
         throw error;
     }
 };
+
+const getRoleByName = async (name) => {
+    try {
+        const query = `SELECT * FROM roles WHERE name = $1`;
+        const result = await executeQuery(query, [name]);
+        return result[0];
+    } catch (error) {
+        console.error("Error fetching role: ", error);
+        throw error;
+    }
+}
 const updateRole = async (id, name, description, permissions, updated_by) => {
     try {
         const checkRoleQuery = `SELECT *
@@ -163,7 +174,8 @@ module.exports = {
     getRoles,
     getRoleById,
     updateRole,
-    deleteRole
+    deleteRole,
+    getRoleByName
 };
 
 

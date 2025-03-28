@@ -57,11 +57,14 @@ const updateProviderCategory = async (req, res) => {
             return res.status(404).json({message: 'Provider category not found'});
         }
         const checkExists = await model.getProviderCategoryByName(name);
-        if (checkExists) {
+        if (checkExists && checkExists.id !== parseInt(id, 10)) {
             return res.status(400).json({message: 'Catégorie fournisseurs déjà existante'});
         }
         const data = await model.updateProviderCategory(req.params.id, name);
-        res.status(201).json({message: "Provider Category updated successfully", data: data});
+        res.status(201).json({
+            message: "Provider Category updated successfully",
+            data: data
+        });
 
     } catch (error) {
         return res.status(500).json({error: error.message});
