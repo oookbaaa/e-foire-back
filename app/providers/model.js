@@ -34,7 +34,18 @@ const createProvider = async (category_id, providerData) => {
 
 const getAllProviders = async (filters = {}) => {
     try {
-        let query = "SELECT * FROM providers";
+        let query = `
+            SELECT 
+                p.*, 
+                json_build_object(
+                    'id', c.id,
+                    'name', c.name,
+                    'ctime', c.ctime,
+                    'utime', c.utime
+                ) AS category
+            FROM providers p
+            LEFT JOIN provider_category c ON p.category_id = c.id
+        `;
         const params = [];
         const conditions = [];
 
@@ -43,8 +54,12 @@ const getAllProviders = async (filters = {}) => {
             conditions.push(`status = $${params.length}`);
         }
         if (filters.name) {
-            params.push(filters.name);
-            conditions.push(`name ILIKE $${params.length}`);
+            params.push(`${filters.name}%`);
+            conditions.push(`p.name ILIKE $${params.length}`);
+        }
+        if (filters.city) {
+            params.push(filters.city);
+            conditions.push(`p.city ILIKE $${params.length}`);
         }
         if (conditions.length > 0) {
             query += ' WHERE ' + conditions.join(' AND ');
@@ -59,7 +74,19 @@ const getAllProviders = async (filters = {}) => {
 
 const getProviderById = async (id) => {
     try {
-        const query = "SELECT * FROM providers WHERE id = $1";
+        const query = `
+            SELECT 
+                p.*, 
+                json_build_object(
+                    'id', c.id,
+                    'name', c.name,
+                    'ctime', c.ctime,
+                    'utime', c.utime
+                ) AS category
+            FROM providers p
+            LEFT JOIN provider_category c ON p.category_id = c.id
+            WHERE p.id = $1
+        `;
         const result = await executeQuery(query, [id]);
         return result[0];
     } catch (error) {

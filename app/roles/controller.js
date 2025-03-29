@@ -8,10 +8,17 @@ const createRole = async (req, res) => {
     if (!name || !permissions || !Array.isArray(permissions)) {
         return res.status(400).json({message: "Nom et permissions requis."});
     }
+    const checkRole = await model.getRoleByName(name);
+    if (checkRole) {
+        return res.status(400).json({message: "Role déja existant."});
+    }
 
     try {
         const role = await model.createRole(name, description, permissions, created_by);
-        res.status(201).json(role);
+        res.status(201).json({
+            message: "role was created successfully",
+            data: role
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({message: "Erreur serveur", error: error.message});
@@ -20,7 +27,10 @@ const createRole = async (req, res) => {
 const getRoles = async (req, res) => {
     try {
         const roles = await model.getRoles();
-        res.json(roles);
+        res.json({
+            count : roles.length,
+            data : roles
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({message: "Erreur serveur", error: error.message});
@@ -50,6 +60,10 @@ const updateRole = async (req, res) => {
     if (!name || !permissions || !Array.isArray(permissions)) {
         return res.status(400).json({message: "Nom et permissions requis."});
     }
+    const checkRole = await model.getRoleByName(name);
+    if (checkRole && checkRole.id !== parseInt(id, 10)) {
+        return res.status(400).json({message: "Role déja existant."});
+    }
 
     try {
         const role = await model.updateRole(id, name, description, permissions, updated_by);
@@ -57,8 +71,10 @@ const updateRole = async (req, res) => {
         if (!role) {
             return res.status(404).json({message: `Role with ID ${id} not found`});
         }
-
-        res.json(role);
+        res.status(201).json({
+            message: "role was updated successfully",
+            data: role
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({message: "Erreur serveur", error: error.message});

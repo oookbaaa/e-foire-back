@@ -57,6 +57,31 @@ const getPermissionById = async (id) => {
         throw error;
     }
 };
+const getPermissionByName = async (name) => {
+    try {
+        const query = `SELECT * FROM permissions WHERE name = $1`;
+        const params = [name];
+        const result = await executeQuery(query, params);
+        return result[0];
+    } catch (error) {
+        console.error("Error fetching permission :", error);
+        throw error;
+    }
+}
+const getPermissionsByRole = async (role_id) => {
+    try {
+        const query = `SELECT p.id, p.name, p.description
+                       FROM permissions p
+                                JOIN role_permissions rp ON p.id = rp.permission_id
+                       WHERE rp.role_id = $1`;
+        const params = [role_id];
+        const result = await executeQuery(query, params);
+        return result;
+    } catch (error) {
+        console.error("Error fetching permissions by role :", error);
+        throw error;
+    }
+}
 const updatePermission = async (id, name, description, updated_by) => {
     try {
         const checkPermissionQuery = `SELECT *
@@ -152,4 +177,6 @@ module.exports = {
   getPermissionById,
   updatePermission,
   deletePermission,
+  getPermissionByName,
+  getPermissionsByRole
 };
