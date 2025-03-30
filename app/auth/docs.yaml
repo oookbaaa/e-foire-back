@@ -9,7 +9,7 @@ servers:
     description: Local development server
 
 paths:
-  /auth/signup:
+  /api/auth/signup:
     post:
       summary: User signup
       description: Register a new user and get authentication token
@@ -125,7 +125,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /auth/login:
+  /api/auth/login:
     post:
       summary: User login
       description: Authenticate a user and get a JWT token
@@ -220,7 +220,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /auth/logout:
+  /api/auth/logout:
     post:
       summary: User logout
       description: Invalidate the user's JWT token

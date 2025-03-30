@@ -86,6 +86,7 @@ const login = async (req, res) => {
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
+    
 
     // Verify password
     const isMatch = await authModel.comparePassword(
@@ -95,7 +96,7 @@ const login = async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
-
+    
     // Check if user is active
     const isActive = await authModel.isUserActive(user.id);
     if (!isActive) {

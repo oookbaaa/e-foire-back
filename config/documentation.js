@@ -13,6 +13,17 @@ const setupSwagger = (app) => {
     swaggerUi.serve,
     swaggerUi.setup()
   )
+
+  const authDocs = YAML.load("./app/auth/docs.yaml");
+  app.use(
+    "/docs/auth",
+    (req, res, next) => {
+      req.swaggerDoc = authDocs;
+      next();
+    },
+    swaggerUi.serve,
+    swaggerUi.setup()
+  );
 };
 
 module.exports = { setupSwagger };
