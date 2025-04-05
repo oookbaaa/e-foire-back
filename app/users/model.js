@@ -7,28 +7,33 @@ const createUser = async (userData) => {
     username,
     email,
     password,
-    is_superadmin = false,
-    is_active = 'active',
+    is_superadmin,
+    is_active,
   } = userData;
 
-  // Validate status value
-  if (!['active', 'inactive', 'archived'].includes(is_active)) {
-    throw new Error(
-      'Invalid status value. Must be one of: active, inactive, archived'
-    );
-  }
+  try {
+    // Validate status value
+    if (!['active', 'inactive'].includes(is_active)) {
+      throw new Error(
+          'Invalid status value. Must be one of: active or inactive'
+      );
+    }
 
-  const query = `
+    const query = `
     INSERT INTO users (username, email, password_hash, is_superadmin, is_active, created_at, updated_at)
     VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
     RETURNING id, username, email, is_superadmin, is_active, created_at, updated_at
   `;
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const params = [username, email, hashedPassword, is_superadmin, is_active];
+    const hashedPassword = await bcrypt.hash(password.toString(), 10);
+    const params = [username, email, hashedPassword, is_superadmin, is_active];
 
-  const result = await executeQuery(query, params);
-  return result[0];
+    const result = await executeQuery(query, params);
+    return result[0];
+  }catch (error) {
+    console.error('Error creating user:', error);
+    throw error;
+  }
 };
 
 // Find user by email
@@ -49,7 +54,7 @@ const findUserByUsername = async (username) => {
 const findUserById = async (id) => {
   try {
     const query =
-      'SELECT id, username, email, is_superadmin, is_active, created_at, updated_at FROM users WHERE id = $1';
+      'SELECT id, username, email, is_superadmin, is_active, is_archived, password_hash, created_at, updated_at FROM users WHERE id = $1';
     const result = await executeQuery(query, [id]);
     return result.length > 0 ? result[0] : null;
   } catch (error) {
@@ -92,7 +97,7 @@ const updateUser = async (id, updateData) => {
 
   query += ', ' + updateFields.join(', ');
   params.push(id);
-  query += ` WHERE id = $${params.length} RETURNING id, username, email, is_superadmin, is_active, created_at, updated_at`;
+  query += ` WHERE id = $${params.length} RETURNING id, username, email, is_superadmin, is_active, is_archived, created_at, updated_at`;
 
   const result = await executeQuery(query, params);
   return result.length > 0 ? result[0] : null;
@@ -141,20 +146,25 @@ const deleteUser = async (id) => {
 
 // Compare password
 const comparePassword = async (plainPassword, hashedPassword) => {
-  return bcrypt.compare(plainPassword, hashedPassword);
+  return bcrypt.compare(plainPassword.toString(), hashedPassword.toString());
 };
 
 // Update password
 const updatePassword = async (id, newPassword) => {
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-  const query = `
+  try {
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const query = `
     UPDATE users 
     SET password_hash = $1, updated_at = CURRENT_TIMESTAMP 
     WHERE id = $2
     RETURNING id
   `;
-  const result = await executeQuery(query, [hashedPassword, id]);
-  return result.length > 0 ? { id: result[0].id } : null;
+    const result = await executeQuery(query, [hashedPassword, id]);
+    return result.length > 0 ? { id: result[0].id } : null;
+  } catch (error) {
+    console.error('Error updating password:', error);
+    throw error;
+  }
 };
 
 // inactivate user
@@ -169,11 +179,31 @@ const activateUser = async (id) => {
   await executeQuery(query, ['active', id]);
 };
 
-// archive user
+// Archive user
 const archiveUser = async (id) => {
-  const query = 'UPDATE users SET is_active = $1 WHERE id = $2';
-  await executeQuery(query, ['archived', id]);
+  try {
+    const query = 'UPDATE users SET is_archived = $1 WHERE id = $2 RETURNING id, username, email, is_superadmin, is_active, is_archived, created_at, updated_at';
+    const result = await executeQuery(query, [true, id]);
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    console.error('Error archiving user:', error);
+    throw error;
+  }
 };
+
+// Unarchive user
+const unarchiveUser = async (id) => {
+  try {
+    const query = 'UPDATE users SET is_archived = $1 WHERE id = $2 RETURNING id, username, email, is_superadmin, is_active, is_archived, created_at, updated_at';
+    const result = await executeQuery(query, [false, id]);
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    console.error('Error unarchiving user:', error);
+    throw error;
+  }
+};
+
+
 
 // is user active
 const isUserActive = async (id) => {
@@ -272,7 +302,7 @@ const getRoleByName = async (roleName) => {
 
 // Update user status
 const updateUserStatus = async (userId, status) => {
-  if (!['active', 'inactive', 'archived'].includes(status)) {
+  if (!['active', 'inactive'].includes(status)) {
     throw new Error('Invalid status value');
   }
 
@@ -280,12 +310,86 @@ const updateUserStatus = async (userId, status) => {
     UPDATE users 
     SET is_active = $1, updated_at = CURRENT_TIMESTAMP 
     WHERE id = $2
-    RETURNING id, is_active
+    RETURNING id, username, email, is_superadmin, is_active, created_at, updated_at, is_archived
   `;
   const result = await executeQuery(query, [status, userId]);
   return result.length > 0 ? result[0] : null;
 };
 
+const filterUsers = async (filters) => {
+  try {
+    let query = `SELECT id, username, email, is_superadmin, is_active, is_archived, created_at, updated_at FROM users`;
+    const params = [];
+    const conditions = [];
+
+    // Filtrer par username
+    if (filters.username) {
+      params.push(`%${filters.username}%`);
+      conditions.push(`username ILIKE $${params.length}`);
+    }
+
+    // Filtrer par email
+    if (filters.email) {
+      params.push(`%${filters.email}%`);
+      conditions.push(`email ILIKE $${params.length}`);
+    }
+
+    // Filtrer par is_superadmin (true/false/all)
+    if (filters.is_superadmin !== 'all') {
+      params.push(filters.is_superadmin);
+      conditions.push(`is_superadmin = $${params.length}`);
+    }
+
+    // Filtrer par is_active (true/false/all)
+    if (filters.is_active !== 'all') {
+      params.push(filters.is_active);
+      conditions.push(`is_active = $${params.length}`);
+    }
+
+    // Filtrer par is_archived (true/false/all)
+    if (filters.is_archived !== 'all') {
+      params.push(filters.is_archived);
+      conditions.push(`is_archived = $${params.length}`);
+    }
+
+    // Filtrer par created_at_min (date)
+    if (filters.created_at_min) {
+      params.push(filters.created_at_min);
+      conditions.push(`created_at >= $${params.length}`);
+    }
+
+    // Filtrer par created_at_max (date)
+    if (filters.created_at_max) {
+      params.push(filters.created_at_max);
+      conditions.push(`created_at <= $${params.length}`);
+    }
+
+    // Filtrer par updated_at_min (date)
+    if (filters.updated_at_min) {
+      params.push(filters.updated_at_min);
+      conditions.push(`updated_at >= $${params.length}`);
+    }
+
+    // Filtrer par updated_at_max (date)
+    if (filters.updated_at_max) {
+      params.push(filters.updated_at_max);
+      conditions.push(`updated_at <= $${params.length}`);
+    }
+
+    if (conditions.length > 0) {
+      query += ' WHERE ' + conditions.join(' AND ');
+    }
+
+    query += ' ORDER BY created_at DESC';
+
+    // Exécuter la requête
+    const result = await executeQuery(query, params);
+    return result;
+  } catch (error) {
+    console.error('Error filtering users:', error);
+    throw error;
+  }
+};
 module.exports = {
   createUser,
   findUserByEmail,
@@ -305,7 +409,9 @@ module.exports = {
   getUsersByRole,
   getRoleByName,
   isUserActive,
-  archiveUser,
   activateUser,
   updateUserStatus,
+  archiveUser,
+  unarchiveUser,
+  filterUsers
 };
