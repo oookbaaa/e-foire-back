@@ -47,6 +47,7 @@ const setupSwagger = (app) => {
     ],
     tags: [
       { name: 'Authentication', description: 'Authentication operations' },
+      { name: 'Delivery Companies', description: 'Delivery company management' },
       { name: 'Providers', description: 'Provider management' },
       {
         name: 'Provider Categories',
@@ -73,6 +74,7 @@ const setupSwagger = (app) => {
   // Load and merge all available documentation
   const docPaths = [
     { path: './app/auth/docs.yaml', name: 'auth' },
+    { path: './app/delivery_companies/docs.yaml', name: 'delivery_companies' },
     { path: './app/providers/docs.yaml', name: 'providers' },
     {
       path: './app/provider_categories/docs.yaml',
@@ -136,7 +138,8 @@ const setupSwagger = (app) => {
   console.log('Combined API documentation available at: /api-docs');
 
   // Setup individual documentation routes
-  setupDocsRoute('/docs/common', './app/common/docs.yaml');
+
+  setupDocsRoute('/docs/delivery_companies', './app/delivery_companies/docs.yaml');
   setupDocsRoute('/docs/auth', './app/auth/docs.yaml');
   setupDocsRoute(
     '/docs/delivery_companies',
@@ -151,6 +154,7 @@ const setupSwagger = (app) => {
   setupDocsRoute('/docs/permissions', './app/permissions/docs.yaml');
   setupDocsRoute('/docs/users', './app/users/docs.yaml');
   setupDocsRoute('/docs/system-history', './app/system-history/docs.yaml');
+  setupDocsRoute('/docs/common', './app/common/docs.yaml');
 };
 
 module.exports = { setupSwagger };

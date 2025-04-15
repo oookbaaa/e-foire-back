@@ -1,4 +1,5 @@
 const authModel = require('./model');
+const providerModel = require('../providers/model');
 const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 
@@ -86,7 +87,6 @@ const login = async (req, res) => {
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
-    
 
     // Verify password
     const isMatch = await authModel.comparePassword(
@@ -96,7 +96,7 @@ const login = async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
-    
+
     // Check if user is active
     const isActive = await authModel.isUserActive(user.id);
     if (!isActive) {
@@ -155,9 +155,100 @@ const isTokenInvalidated = (token) => {
   return invalidatedTokens.has(token);
 };
 
+// Provider login
+const providerLogin = async (req, res) => {
+  try {
+    const { identifier, password } = req.body;
+    const identifierType = req.identifierType || 'email'; // Default to email if not set
+
+    let provider = null;
+
+    // Find provider based on identifier type
+    if (identifierType === 'email') {
+      provider = await providerModel.findProviderByEmail(identifier);
+    } else if (identifierType === 'phone') {
+      provider = await providerModel.findProviderByPhone(identifier);
+    } else if (identifierType === 'company_name') {
+      provider = await providerModel.findProviderByCompanyName(identifier);
+    }
+
+    // Provider not found
+    if (!provider) {
+      return res.status(400).json({ message: 'Invalid credentials' });
+    }
+
+    // Get provider password hash
+    const passwordHash = await providerModel.getProviderPassword(provider.id);
+
+    // Password not set
+    if (!passwordHash) {
+      return res
+        .status(400)
+        .json({
+          message: 'Provider account not fully set up. Please contact support.',
+        });
+    }
+
+    // Verify password
+    const isMatch = await providerModel.compareProviderPassword(
+      password,
+      passwordHash
+    );
+    if (!isMatch) {
+      return res.status(400).json({ message: 'Invalid credentials' });
+    }
+
+    // Check if provider is active
+    const isActive = await providerModel.isProviderActive(provider.id);
+    if (!isActive) {
+      return res
+        .status(400)
+        .json({ message: 'Provider account is not active' });
+    }
+
+    // Get provider category
+    const providerWithCategory = await providerModel.getProviderById(
+      provider.id
+    );
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        providerId: provider.id,
+        providerName: provider.company_name,
+        providerEmail: provider.email,
+        providerPhone: provider.phone,
+        
+      },
+      JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+
+    res.json({
+      token,
+      provider: {
+        id: provider.id,
+        name: provider.name,
+        phone: provider.phone,
+        company_name: provider.company_name,
+        email: provider.email,
+        address: provider.address,
+        city: provider.city,
+        status: provider.status,
+        category: providerWithCategory.category,
+
+      },
+    });
+  } catch (error) {
+    console.error('Provider login error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
 module.exports = {
   signup,
   login,
   logout,
   isTokenInvalidated,
+  providerLogin,
 };
