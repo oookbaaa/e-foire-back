@@ -5,7 +5,10 @@ CREATE TABLE provider_category (
     utime TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+
+
 CREATE TYPE provider_status AS ENUM ('active', 'inactive', 'pending');
+
 
 CREATE TABLE providers (
     id SERIAL PRIMARY KEY,
@@ -25,4 +28,24 @@ CREATE TABLE providers (
 
 
 
-
+ALTER TABLE providers
+ADD COLUMN email VARCHAR(255),
+ADD COLUMN phone_1 VARCHAR(255),
+ADD COLUMN phone_2 VARCHAR(255),
+ADD COLUMN logo VARCHAR(255),
+ADD COLUMN banner_image VARCHAR(255),
+ADD COLUMN slogan VARCHAR(255),
+ADD COLUMN google_maps_url TEXT,
+ADD COLUMN company_name VARCHAR(255),
+ADD COLUMN patente_url VARCHAR(255),
+ADD COLUMN matricule_fiscal VARCHAR(20),
+ADD COLUMN code_tva VARCHAR(20),
+ADD COLUMN theme_id VARCHAR(30),
+ADD COLUMN adresse_facturation TEXT,
+ADD COLUMN is_shop_verified BOOLEAN DEFAULT FALSE,
+ADD COLUMN verification_code VARCHAR(255),
+ADD COLUMN verification_code_expires TIMESTAMPTZ,
+ADD COLUMN password VARCHAR(255),
+ADD COLUMN primary_color VARCHAR(255),
+ADD COLUMN secondary_color VARCHAR(255),
+ADD COLUMN accent_color VARCHAR(255),

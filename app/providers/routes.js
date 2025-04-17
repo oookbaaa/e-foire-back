@@ -46,5 +46,7 @@ router.patch(
     controller.updateProviderStatus
 );
 
+router.use('/store', require("./config-store/routes"));
+
 
 module.exports = router;

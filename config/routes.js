@@ -12,4 +12,5 @@ router.use("/provider_categories", require("../app/provider_categories/routes"))
 router.use("/providers", require("../app/providers/routes"));
 router.use("/delivery-companies", require("../app/delivery_companies/routes"));
 
+
 module.exports = router;

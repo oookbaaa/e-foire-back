@@ -4,40 +4,44 @@ const fileUpload = require('express-fileupload');
 const fs = require('fs');
 const path = require('path');
 const auth = require('../middleware/auth');
-const { executeQuery } = require("../config/database");
 const router = express.Router();
 
 // Middleware setup for file upload
 router.use(fileUpload());
 
-// Route to handle single file upload
-router.post('/upload/:directory', auth, async (req, res) => {
-    const directory = req.params.directory;
+// Function to handle file upload
+const uploadFile = async (req, directory) => {
     const baseUrl = process.env.BASE_URL;
     
     if (!baseUrl) {
-        return res.status(500).json({ error: 'BASE_URL not configured in environment' });
+        return { success: false, error: 'BASE_URL not configured in environment' };
     }
 
-    if (!req.files || !req.files.file) {
-        return res.status(400).json({ error: 'No file uploaded' });
+    // Get the first file from req.files
+    const fileFieldName = Object.keys(req.files)[0];
+    if (!fileFieldName) {
+        return { success: false, error: 'No file uploaded' };
     }
-    const { hotelId } = req.body;
-    
-    if (!hotelId) {
-        return res.status(400).json({ error: 'hotelId is required' });
-    }
-    const file = req.files.file;
+
+    const file = req.files[fileFieldName];
     const fileExt = path.extname(file.name).toLowerCase();
     const isImage = ['.jpg', '.jpeg', '.png'].includes(fileExt);
     const isVideo = ['.mp4', '.mov', '.avi'].includes(fileExt);
+    const isDocument = ['.pdf'].includes(fileExt);
 
-    if (!isImage && !isVideo) {
-        return res.status(400).json({ error: 'Invalid file type' });
+    if (!isImage && !isVideo && !isDocument) {
+        return { success: false, error: 'Invalid file type' };
     }
 
-    if ((isImage && file.size > 200 * 1024) || (isVideo && file.size > 20 * 1024 * 1024)) {
-        return res.status(400).json({ error: 'File size exceeds limit' });
+    // Adjust file size limits
+    if (isImage && file.size > 5 * 1024 * 1024) { // 5MB for images
+        return { success: false, error: 'Image size exceeds 5MB limit' };
+    }
+    if (isVideo && file.size > 50 * 1024 * 1024) { // 50MB for videos
+        return { success: false, error: 'Video size exceeds 50MB limit' };
+    }
+    if (isDocument && file.size > 10 * 1024 * 1024) { // 10MB for documents
+        return { success: false, error: 'Document size exceeds 10MB limit' };
     }
 
     const uploadPath = path.join(__dirname, '../uploads', directory);
@@ -47,31 +51,39 @@ router.post('/upload/:directory', auth, async (req, res) => {
             fs.mkdirSync(uploadPath, { recursive: true });
         }
 
-        const filePath = path.join(uploadPath, file.name);
+        const uniqueFilename = `${Date.now()}-${file.name}`;
+        const filePath = path.join(uploadPath, uniqueFilename);
         await file.mv(filePath);
-        const fileUrl = `${baseUrl}/uploads/${directory}/${file.name}`;    
-        const fileType = isImage ? "image" : "video";
-        if (parseInt(hotelId) === 0) {
-            return res.status(200).json({ url: fileUrl, type: fileType, message: "File uploaded but not linked to any hotel." });
-        }
-        const query = `
-        INSERT INTO media (id_hotel, type, url, titre, ordre, categorie, date_debut_affichage, date_fin_affichage, date_debut_sejour, date_fin_sejour) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `;
-        const currentDate = new Date().toISOString().split('T')[0];
-        const oneYearLater = new Date();
-        oneYearLater.setFullYear(new Date().getFullYear() + 1);
-        const dateFin = oneYearLater.toISOString().split('T')[0];
-        await executeQuery(query, [hotelId, fileType, fileUrl, '', 0, null, currentDate, dateFin, currentDate, dateFin]);
-        res.status(200).json({ url: fileUrl, type: fileType});
+        const fileUrl = `${directory}/${uniqueFilename}`;
+        
+        return { 
+            success: true, 
+            url: fileUrl,
+            type: isImage ? "image" : (isVideo ? "video" : "document")
+        };
     } catch (error) {
         console.error('File upload error:', error);
-        res.status(500).json({ error: 'File upload failed' });
+        return { success: false, error: 'File upload failed' };
     }
+};
+
+// Route to handle single file upload
+router.post('/upload/:directory', auth, async (req, res) => {
+    const directory = req.params.directory;
+    const result = await uploadFile(req, directory);
+    
+    if (!result.success) {
+        return res.status(400).json({ error: result.error });
+    }
+
+    res.status(200).json({ 
+        url: result.url, 
+        type: result.type
+    });
 });
 
 router.delete('/mediaFile', auth, async (req, res) => {
-    const { url, hotelId, directory } = req.body;
+    const { url, directory } = req.body;
     if (!url || !directory) {
         return res.status(400).json({ error: 'Missing required fields' });
     }
@@ -87,18 +99,17 @@ router.delete('/mediaFile', auth, async (req, res) => {
             console.warn(`File not found: ${filePath}`);
         }
 
-        // Delete from database
-        const deleteQuery = `DELETE FROM media WHERE url = ?`;
-        await executeQuery(deleteQuery, [url, hotelId]);
-
-        res.status(200).json({ message: 'Media deleted successfully' });
+        res.status(200).json({ message: 'File deleted successfully' });
     } catch (error) {
-        console.error('Error deleting media:', error);
-        res.status(500).json({ error: 'Failed to delete media' });
+        console.error('Error deleting file:', error);
+        res.status(500).json({ error: 'Failed to delete file' });
     }
 });
 
+// Export the router and make uploadFile available on it
+router.uploadFile = uploadFile;
 
+// Export the router
 module.exports = router;
 
 

@@ -6,6 +6,7 @@ const { setupSwagger } = require('./config/documentation');
 const routes = require('./config/routes');
 const path = require('path');
 const { runMigrations } = require('./config/database');
+const fileUpload = require('express-fileupload');
 
 dotenv.config();
 const app = express();
@@ -19,7 +20,13 @@ setupSwagger(app);
 
 // Serve static files from /uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
+// Configure file upload middleware BEFORE other middleware
+app.use(fileUpload({
+  createParentPath: true,
+  limits: {
+      fileSize: 2 * 1024 * 1024 // 2MB max file size
+  }
+}));
 // Routes
 app.use('/api', routes);
 
