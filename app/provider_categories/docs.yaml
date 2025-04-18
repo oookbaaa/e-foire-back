@@ -1,0 +1,289 @@
+openapi: 3.0.0
+info:
+  title: Provider Categories API
+  description: API for managing provider categories in the e-foire system
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3015
+    description: Local development server
+
+paths:
+  /api/provider_categories:
+    post:
+      summary: Create provider category
+      description: Create a new provider category
+      tags:
+        - Provider Categories
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCategoryInput'
+      responses:
+        '201':
+          description: Provider category created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderCategoryResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires superadmin privileges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      summary: Get all provider categories
+      description: Retrieve a list of all provider categories
+      tags:
+        - Provider Categories
+      responses:
+        '200':
+          description: Provider categories retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderCategoryResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/provider_categories/{id}:
+    get:
+      summary: Get provider category by ID
+      description: Retrieve a provider category by its ID
+      tags:
+        - Provider Categories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Provider category ID
+      responses:
+        '200':
+          description: Provider category retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderCategoryResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires superadmin privileges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Provider category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Update provider category
+      description: Update an existing provider category
+      tags:
+        - Provider Categories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Provider category ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCategoryInput'
+      responses:
+        '200':
+          description: Provider category updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderCategoryResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires superadmin privileges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Provider category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete provider category
+      description: Delete a provider category
+      tags:
+        - Provider Categories
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Provider category ID
+      responses:
+        '200':
+          description: Provider category deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Provider category deleted successfully'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Requires superadmin privileges
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Provider category not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    ProviderCategoryInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: 'Food & Beverages'
+        description:
+          type: string
+          example: 'Category for food and beverage providers'
+        icon:
+          type: string
+          example: 'food_icon.png'
+        is_active:
+          type: boolean
+          example: true
+
+    ProviderCategoryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: 'Food & Beverages'
+        description:
+          type: string
+          example: 'Category for food and beverage providers'
+        icon:
+          type: string
+          example: 'food_icon.png'
+        is_active:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          example: '2023-01-01T00:00:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          example: '2023-01-01T00:00:00Z'
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: 'An error occurred'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

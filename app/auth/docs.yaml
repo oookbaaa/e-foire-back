@@ -246,6 +246,101 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /api/auth/provider-login:
+    post:
+      summary: Provider login
+      description: Authenticate a provider using email, phone, or store name and get a JWT token
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - identifier
+                - password
+              properties:
+                identifier:
+                  type: string
+                  description: Email, phone number, or store name
+                  example: 'contact@acmeservices.com'
+                password:
+                  type: string
+                  format: password
+                  example: 'securePassword123'
+      responses:
+        '200':
+          description: Provider logged in successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+                  provider:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: 'Acme Services'
+                      phone:
+                        type: string
+                        example: '+1234567890'
+                      email:
+                        type: string
+                        format: email
+                        example: 'contact@acmeservices.com'
+                      address:
+                        type: string
+                        example: '123 Main St, City'
+                      city:
+                        type: string
+                        example: 'New York'
+                      status:
+                        type: string
+                        enum: [active, inactive, pending]
+                        example: 'active'
+                      category:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 1
+                          name:
+                            type: string
+                            example: 'Technology'
+                          ctime:
+                            type: string
+                            format: date-time
+                            example: '2023-01-01T00:00:00Z'
+                          utime:
+                            type: string
+                            format: date-time
+                            example: '2023-01-01T00:00:00Z'
+        '400':
+          description: Invalid credentials or provider account not active
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid credentials'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   schemas:
     Error:
