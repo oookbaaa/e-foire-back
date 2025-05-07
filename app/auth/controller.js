@@ -215,6 +215,7 @@ const providerLogin = async (req, res) => {
         providerId: provider.id,
         email: provider.email,
         company_name: provider.company_name,
+        name: provider.name,
       },
       JWT_SECRET,
       { expiresIn: '24h' }
@@ -227,6 +228,7 @@ const providerLogin = async (req, res) => {
         email: provider.email,
         company_name: provider.company_name,
         phone: provider.phone,
+        name: provider.name,
         is_active: provider.is_active,
       },
     });
