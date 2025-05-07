@@ -240,7 +240,7 @@ const getProviderPassword = async (id) => {
   try {
     const query = `SELECT password FROM providers WHERE id = $1`;
     const result = await executeQuery(query, [id]);
-    return result.length > 0 ? result[0].password_hash : null;
+    return result.length > 0 ? result[0].password : null;
   } catch (error) {
     console.error('Error getting provider password:', error);
     throw new Error('Database Error: Unable to get provider password');

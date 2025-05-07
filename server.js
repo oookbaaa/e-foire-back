@@ -15,18 +15,26 @@ app.use(express.json({ limit: '10mb' }));
 // CORS Configuration
 app.use(cors);
 
+// Configure file upload middleware BEFORE other middleware
+app.use(
+  fileUpload({
+    createParentPath: true,
+    limits: {
+      fileSize: 25 * 1024 * 1024, // Increased to 25MB max file size per file
+    },
+    debug: true, // Enable debug mode to log file upload issues
+    useTempFiles: true, // Use temp files to handle large uploads
+    tempFileDir: path.join(process.cwd(), 'tmp'), // Set temp directory
+    abortOnLimit: false, // Don't abort on limit, let the app handle it gracefully
+  })
+);
+
 // Swagger Documentation Setup
 setupSwagger(app);
 
 // Serve static files from /uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-// Configure file upload middleware BEFORE other middleware
-app.use(fileUpload({
-  createParentPath: true,
-  limits: {
-      fileSize: 2 * 1024 * 1024 // 2MB max file size
-  }
-}));
+
 // Routes
 app.use('/api', routes);
 
