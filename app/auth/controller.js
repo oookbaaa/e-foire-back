@@ -182,11 +182,9 @@ const providerLogin = async (req, res) => {
 
     // Password not set
     if (!passwordHash) {
-      return res
-        .status(400)
-        .json({
-          message: 'Provider account not fully set up. Please contact support.',
-        });
+      return res.status(400).json({
+        message: 'Provider account not fully set up. Please contact support.',
+      });
     }
 
     // Verify password
@@ -215,10 +213,8 @@ const providerLogin = async (req, res) => {
     const token = jwt.sign(
       {
         providerId: provider.id,
-        providerName: provider.company_name,
-        providerEmail: provider.email,
-        providerPhone: provider.phone,
-        
+        email: provider.email,
+        company_name: provider.company_name,
       },
       JWT_SECRET,
       { expiresIn: '24h' }
@@ -228,15 +224,10 @@ const providerLogin = async (req, res) => {
       token,
       provider: {
         id: provider.id,
-        name: provider.name,
-        phone: provider.phone,
-        company_name: provider.company_name,
         email: provider.email,
-        address: provider.address,
-        city: provider.city,
-        status: provider.status,
-        category: providerWithCategory.category,
-
+        company_name: provider.company_name,
+        phone: provider.phone,
+        is_active: provider.is_active,
       },
     });
   } catch (error) {

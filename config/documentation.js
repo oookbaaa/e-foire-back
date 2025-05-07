@@ -58,6 +58,7 @@ const setupSwagger = (app) => {
       { name: 'Permissions', description: 'Permission management' },
       { name: 'System History', description: 'System history operations' },
       { name: 'Common', description: 'Common operations' },
+      { name: 'Products', description: 'Product operations' },
     ],
     paths: {},
     components: {
@@ -85,6 +86,8 @@ const setupSwagger = (app) => {
     { path: './app/permissions/docs.yaml', name: 'permissions' },
     { path: './app/system-history/docs.yaml', name: 'system-history' },
     { path: './app/common/docs.yaml', name: 'common' },
+    { path: './app/providers/products/docs.yaml', name: 'products' },
+    
   ];
 
   docPaths.forEach(({ path: docPath, name }) => {
@@ -155,6 +158,7 @@ const setupSwagger = (app) => {
   setupDocsRoute('/docs/users', './app/users/docs.yaml');
   setupDocsRoute('/docs/system-history', './app/system-history/docs.yaml');
   setupDocsRoute('/docs/common', './app/common/docs.yaml');
+  setupDocsRoute('/docs/products', './app/providers/products/docs.yaml');
 };
 
 module.exports = { setupSwagger };
