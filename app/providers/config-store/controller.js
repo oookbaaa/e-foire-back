@@ -392,6 +392,101 @@ const verifyEmailCode = async (req, res) => {
     }
 };
 
+// Get product categories hierarchy
+const getProductCategories = async (req, res) => {
+    try {
+        const categories = await model.getProductCategoriesLevelOne();
+        res.json({
+            count: categories.length,
+            data: categories
+        });
+    } catch (error) {
+        console.error('Error getting product categories:', error);
+        res.status(500).json({
+            message: 'Erreur lors de la récupération des catégories de produits',
+            error: error.message
+        });
+    }
+};
+
+// Store provider product categories
+const storeProviderCategories = async (req, res) => {
+    try {
+        const { providerId } = req.params;
+        const { categoryIds } = req.body;
+
+        if (!categoryIds || !Array.isArray(categoryIds)) {
+            return res.status(400).json({
+                message: 'Les IDs des catégories doivent être fournis sous forme de tableau'
+            });
+        }
+
+        await model.storeProviderProductCategories(providerId, categoryIds);
+        
+        // Get the updated categories after storing
+        const categories = await model.getProviderProductCategories(providerId);
+        
+        res.json({
+            message: 'Catégories enregistrées avec succès',
+            data: categories
+        });
+    } catch (error) {
+        console.error('Error storing provider categories:', error);
+        res.status(500).json({
+            message: 'Erreur lors de la mise à jour des catégories du fournisseur',
+            error: error.message
+        });
+    }
+};
+
+// Delete provider product category
+const deleteProviderCategory = async (req, res) => {
+    try {
+        const { providerId, categoryId } = req.params;
+
+        // First check if the category exists for this provider
+        const exists = await model.checkProviderCategoryExists(providerId, categoryId);
+        if (!exists) {
+            return res.status(404).json({
+                message: 'Catégorie non trouvée pour ce fournisseur'
+            });
+        }
+
+        // If it exists, proceed with deletion
+        await model.deleteProviderProductCategory(providerId, categoryId);
+        
+        res.json({
+            message: 'Catégorie supprimée avec succès'
+        });
+    } catch (error) {
+        console.error('Error deleting provider category:', error);
+        res.status(500).json({
+            message: 'Erreur lors de la suppression de la catégorie du fournisseur',
+            error: error.message
+        });
+    }
+};
+
+// Get provider's product categories
+const getProviderCategories = async (req, res) => {
+    try {
+        const { providerId } = req.params;
+        
+        const categories = await model.getProviderProductCategories(providerId);
+        
+        res.json({
+            count: categories.length,
+            data: categories
+        });
+    } catch (error) {
+        console.error('Error getting provider categories:', error);
+        res.status(500).json({
+            message: 'Erreur lors de la récupération des catégories du fournisseur',
+            error: error.message
+        });
+    }
+};
+
 module.exports = {
     getProviderContacts,
     updateProviderContacts,
@@ -399,7 +494,11 @@ module.exports = {
     getShopDetails,
     verifyEmailCode,
     updateThemeSelection,
-    getThemeSelection
+    getThemeSelection,
+    getProductCategories,
+    storeProviderCategories,
+    deleteProviderCategory,
+    getProviderCategories
 };
 
 

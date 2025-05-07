@@ -27,5 +27,13 @@ router.patch('/step4/:providerId', controller.updateThemeSelection);
 // Get theme selection
 router.get('/step4/:providerId', controller.getThemeSelection);
 
+// Product Categories Routes
+router.get('/categories', controller.getProductCategories);
+router.post('/:providerId/categories', controller.storeProviderCategories);
+router.delete('/:providerId/categories/:categoryId', controller.deleteProviderCategory);
+
+// Get provider's categories
+router.get('/:providerId/categories', controller.getProviderCategories);
+
 module.exports = router;
 
