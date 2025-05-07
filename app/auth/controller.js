@@ -176,7 +176,7 @@ const providerLogin = async (req, res) => {
     if (!provider) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
-
+    
     // Get provider password hash
     const passwordHash = await providerModel.getProviderPassword(provider.id);
 
